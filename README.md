@@ -16,7 +16,7 @@ The illustrated positions are simplified and not to scale. The site lists the so
 
 ## Publishing
 
-Publish this repository directly using GitHub Pages. In Settings → Pages select Deploy from a branch, then main and / (root). Save the settings. GitHub publishes the site at https://vivekramanandi.github.io/nerve-lab-ncs/ after the first successful build. The standalone site also works on Netlify with the repository root as the publish directory and no build command.
+[Launch NerveLab](https://vivekramanandi.github.io/nerve-lab-ncs/). GitHub Pages serves the root of the `gh-pages` branch. After testing changes on `main`, run `git push origin main:gh-pages` to publish the latest local main commit. For Netlify, use the repository root as the publish directory and leave the build command blank.
 
 ## Local preview
 
