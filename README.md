@@ -1,6 +1,6 @@
 # NerveLab
 
-An interactive introduction to nerve conduction studies for physiotherapy students. Start with Nova’s narrated animation, explore the 3D axon, complete the nerve technique lessons, then practise on eight simulated cases. Measurements use simplified teaching ranges and should never guide patient care.
+An interactive introduction to nerve conduction studies for physiotherapy students. Start Nova’s narrated animation with the Play button, explore the 3D axon, complete the nerve technique lessons, then practise on eight simulated cases. Measurements use simplified teaching ranges and should never guide patient care.
 
 ## Techniques
 
@@ -10,7 +10,7 @@ The second tab offers 21 studies in three groups.
 - Lower limb covers fibular motor studies from the foot and shin, tibial and femoral motor studies, and sural, superficial fibular and saphenous sensory recordings.
 - Special studies introduce facial, spinal accessory and phrenic recordings.
 
-Choose Nova video for a four-step demonstration. Select any step to seek to it. The 3D placement view uses the same marker sequence and voice track. Rotate the model by dragging or using the arrow keys. Select any marker to read its description. In a WebXR-capable headset over HTTPS, select VR and use the controller trigger to cycle through markers. Exit with the headset controls.
+Choose Nova video for a four-step demonstration, then press Play lesson. Select any step to seek to it without starting playback. The 3D placement view uses the same marker sequence and voice track. Rotate the model by dragging or using the arrow keys. Select any marker to read its description. In a WebXR-capable headset over HTTPS, select VR + play to start the narrated guide and use the controller trigger to cycle through markers. Exit with the headset controls.
 
 The illustrated positions are simplified and not to scale. The site lists the sources used and identifies illustrative montages. Validate the material against the teaching laboratory's protocols before clinical instruction.
 
@@ -24,7 +24,8 @@ From the repository root, run `npx --yes http-server . -a 127.0.0.1 -p 4173` and
 
 ## Verification
 
-- Play Nova, jump to Depolarization, and check that the captions and voice follow the scene.
+- Load or refresh the website: no narration should play. Select a scene while paused; playback should remain paused. Press Play Nova, jump to Depolarization, and check that the captions and voice follow the scene.
+- Navigate between cases, stimulate, and answer questions. Spoken feedback should wait for Listen; sound effects remain independently configurable.
 - Open Conduction and switch between 3D model and Video. Immersive VR requires a WebXR headset browser and a secure context.
 - In Techniques, choose a study, play a narration, select Stimulate, and match each site to the 3D placement. Complete a placement check, then reload to verify progress.
 - In Simulator, select Elbow and stimulate at 30 mA. Check for two traces. The first case should yield 55 m/s.

@@ -154,7 +154,7 @@ function start(i) {
   feedback = "";
   hintOpen = false;
   render();
-  if (navigator.userActivation?.isActive) say(caseKey());
+  queueSpeech(caseKey());
   scrollTo(0, 0);
 }
 function focusLab() {
@@ -275,7 +275,7 @@ function speed() {
   return ((sens ? 140 : ul ? 300 : 220) / (sens ? lat : delay)).toFixed(1);
 }
 function selectSite(i) {
-  stopSpeech();
+  queueSpeech();
   sound("tap");
   site = i;
   if (stage === 0) feedback = "";
@@ -295,7 +295,7 @@ function temperature() {
   site = 0;
   render();
   sound("tap");
-  say("warm");
+  queueSpeech("warm");
 }
 function fire() {
   if (stage > 0) {
@@ -325,7 +325,7 @@ function fire() {
   }
   render(true);
   sound("stim");
-  say(
+  queueSpeech(
     f < 1
       ? "low"
       : cold
@@ -422,7 +422,7 @@ function answer(i) {
     feedback = "Try again. " + q[4] + (first ? " (−10 XP)" : "");
     taskView();
     sound("retry");
-    say("again");
+    queueSpeech("again");
     return;
   }
   feedback = [
@@ -452,7 +452,7 @@ function answer(i) {
     render();
   } else render();
   sound(stage === 5 ? "win" : "ok");
-  say(caseKey());
+  queueSpeech(caseKey());
 }
 function show(title, html) {
   stopSpeech();

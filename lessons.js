@@ -426,7 +426,7 @@ function leaveIntro() {
 function simulation() {
   leaveIntro();
   render();
-  say(caseKey());
+  queueSpeech(caseKey());
   scrollTo(0, 0);
 }
 function introPage(i, top = false) {
@@ -529,14 +529,12 @@ function selectPart(k, user = true) {
   }
   if (user && mode === 0) {
     sound("tap");
-    say("part" + chapter + "_" + k);
+    stopSpeech();
   }
   if (user && mode === 1) {
     el("film").currentTime =
       chapter === 0 ? [10, 5, 0][k] : chapter === 1 ? [0, 5, 15, 10][k] : 5 * k;
-    el("film")
-      .play()
-      .catch(() => {});
+    // Selecting a topic only seeks; playback is controlled by Play.
   }
 }
 function voltage(k) {
@@ -628,7 +626,7 @@ function viewMode(k) {
         : lessons[chapter][0],
     );
     f.onloadedmetadata = () => {
-      if (isNova) goNova([0, 7, 13][chapter], false);
+      if (isNova) goNova([0, 7, 13][chapter]);
     };
   }
   f.onpause = () => {
@@ -826,6 +824,7 @@ try {
 const speaker = new Audio();
 let context,
   playing = "",
+  pendingSpeech = "",
   lastCue = 0;
 const soundButton = '<button class="listen" onclick="readStep()"></button>';
 function refreshSound() {
@@ -863,7 +862,7 @@ function audioPanel() {
  <label class="soundOption"><input type="checkbox" ${settings.speech ? "checked" : ""} onchange="settings.speech=this.checked;saveSound()"> Spoken descriptions</label>
  <label class="soundOption"><input type="checkbox" ${settings.fx ? "checked" : ""} onchange="settings.fx=this.checked;saveSound();sound('ok')"> Sound effects</label>
  <label class="row" style="margin-top:18px">Volume <output id="pct">${Math.round(settings.volume * 100)}%</output></label><input aria-label="Audio volume" type="range" min="0" max="100" value="${Math.round(settings.volume * 100)}" oninput="settings.volume=+this.value/100;el('pct').textContent=this.value+'%';saveSound()" onchange="sound('tap')">
- <p style="margin-top:22px">Use Listen to hear the current model or case step. Video narration plays with the clip. Simulator tones mark stimulation, response and feedback. They are teaching cues, not recorded nerve sounds.</p>
+ <p style="margin-top:22px">Narration never starts on page load or when you select a lesson or case. Use Listen to hear the current description or feedback, or Play to start a narrated video. Simulator tones mark stimulation, response and feedback. They are teaching cues, not recorded nerve sounds.</p>
  <button class="primary" onclick="modal.close()">Done</button>`,
   );
 }
@@ -873,6 +872,11 @@ function stopSpeech() {
   refreshSound();
 }
 speaker.onended = stopSpeech;
+// Keep case feedback available for Listen without starting playback.
+function queueSpeech(key = "") {
+  stopSpeech();
+  pendingSpeech = key;
+}
 function say(key) {
   stopSpeech();
   if (!settings.speech || !settings.volume || !speechFiles[key]) return;
@@ -902,7 +906,7 @@ function readStep() {
     return;
   }
   if (showingIntro) el("film").pause();
-  say(showingIntro ? "part" + chapter + "_" + choice : caseKey());
+  say(showingIntro ? "part" + chapter + "_" + choice : pendingSpeech || caseKey());
 }
 function initAudio() {
   try {
@@ -1072,11 +1076,11 @@ const novaScenes = [
   ],
 ];
 const novaUrl = "video/nova.mp4";
-function goNova(j, autoplay = true) {
+function goNova(j) {
   const f = el("film");
   f.currentTime = novaScenes[j][0] + 0.015;
   el("sceneList").value = j;
-  if (autoplay) f.play().catch(() => {});
+  // A scene selection seeks without starting playback.
 }
 function novaPlay() {
   let f = el("film");

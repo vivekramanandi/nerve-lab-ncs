@@ -35,7 +35,7 @@ function guidePage(i = guideNumber, top = true) {
  <div class="guideTabs">${regions.map((r, k) => `<button aria-pressed="${r === s.region}" onclick="guidePage(${[0, 11, 18][k]},false)">${r}</button>`).join("")}</div>
  <div class="pick"><label for="studyChoice">Choose a study</label>
  <select id="studyChoice" onchange="guidePage(+this.value,false)">${group.map((a) => `<option value="${nerveStudies.indexOf(a)}" ${a === s ? "selected" : ""}>${guideCompleted[nerveStudies.indexOf(a)] ? "✓ " : ""}${studyLabel(a)}</option>`).join("")}</select></div></section>
- <div class="guideGrid"><section class="card viewer guideMedia"><div class="tools" id="guideTools"><button onclick="switchGuide('video')">▷ Nova video</button><button onclick="switchGuide('model')">◇ 3D placement</button><button onclick="guideVR()">◉ VR</button><small>${s.kind === "Motor" ? "CMAP · mV" : "SNAP · µV"}</small></div>
+ <div class="guideGrid"><section class="card viewer guideMedia"><div class="tools" id="guideTools"><button onclick="switchGuide('video')">▷ Nova video</button><button onclick="switchGuide('model')">◇ 3D placement</button><button onclick="guideVR()">◉ VR + play</button><small>${s.kind === "Motor" ? "CMAP · mV" : "SNAP · µV"}</small></div>
  <div class="screen" id="guideScreen"><video id="film" aria-label="${studyLabel(s)} with Nova" preload="auto" playsinline src="techniques/guide${i}.mp4"></video><canvas id="placement" tabindex="0" aria-label="${s.view} electrode model. Rotate with arrow keys. Select a marker below for details."></canvas></div>
  <div id="playStrip"><button id="playDemo" onclick="toggleGuide()">▷ Play lesson</button><input aria-label="Video time" type="range" min="0" max="1000" value="0" oninput="if(film.duration)film.currentTime=film.duration*this.value/1000"><span id="guideTime"></span><button id="fullDemo" onclick="fullGuide()" aria-label="Full screen">⛶</button></div>
  <div id="modelStrip" hidden><div class="bottom"><small>Drag to rotate · Play for voice guidance</small><button aria-label="Zoom out" onclick="guideScene.adjust(.85)">−</button><button aria-label="Zoom in" onclick="guideScene.adjust(1.18)">+</button><button aria-label="Reset view" onclick="guideScene.adjust(0)">${icon("reset")}</button></div>
@@ -148,7 +148,7 @@ function seekStep(k) {
   }
   const f = el("film");
   f.currentTime = nerveStudies[guideNumber].times[k] + 0.02;
-  f.play().catch(() => {});
+  // Step selection seeks without starting playback.
 }
 function toggleGuide() {
   const f = el("film");
