@@ -1453,3 +1453,10 @@ nav button {
 .plate p{margin:12px 0}
 .plate .answer{height:auto;white-space:normal}
 nav button:nth-child(4){width:auto}
+.studyPicker{display:block;margin:18px 0;font-weight:650}
+.studyPicker select{display:block;width:100%;margin-top:8px;border:1px solid #cbc7eb;padding:13px;background:white;color:#262547;font:inherit;border-radius:12px}
+.atlasLegend{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.atlasLegend b{background:#5936b7;color:white;border-radius:8px;padding:5px 9px;font-size:13px}
+.atlasLegend b:first-child{background:#12498e}
+.atlasLegend b:nth-child(2){background:#a51f56}
+.atlasLegend b:nth-child(3){background:#00685b}

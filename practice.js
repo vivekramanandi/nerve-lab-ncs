@@ -28,11 +28,6 @@ function library(){
  }).join('')+'</div>').join('')+citations('library');
  scrollTo(0,0)
 }
-function atlas(i=0){
- leaveIntro(); activeTab(3);
- app.innerHTML='<div class="intro"><div class="eyebrow">Surface landmarks · '+(i<3?'Upper':'Lower')+' limb</div><h1>NCV atlas</h1></div><div class="atlasTabs">'+layouts.map((p,k)=>`<button class="${k===i?'primary':'outline'}" onclick="atlas(${k})">${p[0]}</button>`).join('')+'</div><section class="card plate">'+plate(i)+'<button class="primary" onclick="start('+layoutIndex.indexOf(i)+')">Practise this study →</button></section>'+citations('guide');
- scrollTo(0,0)
-}
 function plate(i){
  const p=layouts[i];
  return `<div class="atlasGrid">${diagram(i)}<div><h2>${p[0]}</h2><p><b>G1 · Active</b> — ${p[1]}. ${p[4]?'Locate the motor point by adjusting for a maximal CMAP with a clean initial negative deflection.':'Record a sensory potential directly. No muscle motor point is used.'}</p><p><b>G2 · Reference</b> — ${p[2]}.</p><p><b>G · Ground</b> — Intact skin between stimulation and G1.</p><p><b>S1</b> — ${p[3]}. ${p[4]?'<b>S2</b> — '+p[4]+'.':''} Orient the cathode toward G1 and the anode away.</p><p>Original schematic · Kimura fig. ${p[9]} and supplied notes p. ${p[10]}. Distances follow the simulator protocol.</p></div></div>`
