@@ -20,14 +20,7 @@ function icon(k, c = "none") {
     '"/></svg>'
   );
 }
-nav.innerHTML =
-  '<button onclick="simulation()">' +
-  icon("sim") +
-  'Simulator</button><button onclick="library()">' +
-  icon("cases") +
-  'Case library</button><button onclick="guide()">' +
-  icon("book") +
-  "Study guide</button>";
+nav.innerHTML = '<button onclick="library()">'+icon("sim")+'Simulated practice</button><button onclick="atlas()">'+icon("book")+'NCV atlas</button>';
 const cases = [
   [
     "Median nerve study",
@@ -137,8 +130,11 @@ function start(i) {
   modal.close();
   n = i;
   c = cases[i];
-  sens = i === 5;
-  ul = i >= 6;
+  protocol = layouts[layoutIndex[n]];
+  sens = !protocol[4];
+  distalName = protocol[3].split(" ")[0];
+  proximalName = ["Elbow","","Above elbow","Below knee","","Popliteal fossa"][layoutIndex[n]];
+  ul = i === 6 || i === 7;
   cold = i === 4;
   amp = cold ? 9.6 : c[2];
   lat = cold ? 4.8 : c[3];
@@ -153,9 +149,7 @@ function start(i) {
   hinted = {};
   feedback = "";
   hintOpen = false;
-  render();
-  queueSpeech(caseKey());
-  scrollTo(0, 0);
+  prepare();
 }
 function focusLab() {
   document
@@ -190,7 +184,7 @@ function anatomy() {
 <g fill="none" stroke-linecap="round">${["#ac641a", "#ffc129", "#ffec77"].map((color, j) => `<g stroke="${color}" stroke-width="${[10, 7, 3][j]}"><path d="${ul ? "M-5 203Q75 198 110 208C194 224 274 201 350 208Q420 203 461 221" : "M-5 162Q56 153 110 171C199 192 263 166 350 171Q403 178 450 161"}"/><path stroke-width="${[5, 3.5, 1.4][j]}" d="${ul ? "M416 211Q465 201 496 200L589 199M460 221L563 231M441 215L460 186" : "M405 173Q421 139 448 144L509 71M437 166Q469 139 495 136L584 129M444 163Q495 162 606 163M423 171Q459 187 493 189L576 195M462 151L483 132"}"/></g>`).join("")}</g>
 <g fill="none" stroke-width="4"><path stroke="#44425f" d="M${rx} ${ry}C${rx - 44} 250 555 265 517 344"/><path stroke="#cf4859" d="M${sens ? 590 : ul ? 532 : 492} ${sens ? 130 : ul ? 230 : 88}C475 200 611 269 559 350"/><path stroke="#407d84" d="M393 187Q351 255 369 338"/></g>
 ${pad(393, 187, "#b6eddf")}${pad(rx, ry)}${pad(sens ? 590 : ul ? 532 : 492, sens ? 130 : ul ? 230 : 88, "#ffd8d7")}
-${sens ? "" : stim(1, 110, ul ? "Above elbow" : "Elbow")}${stim(0, 350, "Wrist")}
+${sens ? "" : stim(1, 110, proximalName)}${stim(0, 350, "Wrist")}
 <g font-size="14" font-weight="600" fill="#504c70"><path d="M240 ${y + 6}V275h-19" stroke="#73698b" fill="none" stroke-dasharray="4 3"/><circle cx="240" cy="${y + 4}" r="3" fill="#a65d17"/><text x="213" y="280" text-anchor="end">${ul ? "Ulnar" : "Median"} nerve</text><text x="483" y="299" text-anchor="end">${sens ? "Digit II" : ul ? "ADM" : "APB"} recording</text><path d="M486 293h8V${ry + 24}L${rx + 4} ${ry + 17}" stroke="#73698b" stroke-dasharray="3" fill="none"/></g></svg>`;
 }
 function graph(animate) {
@@ -258,21 +252,21 @@ function render(animate = false) {
     "</span>" +
     Object.values(saved).reduce((a, b) => a + b, 0) +
     " XP";
-  app.innerHTML = `<div class="row intro"><div><div class="flex eyebrow">Case 0${n + 1} / 08 <span class="bars">${cases.map((_, i) => '<i style="background:' + (n === i ? "#6543df" : saved[i] ? "#52c5a3" : "") + '"></i>').join("")}</span></div><h1>${c[0]}</h1><p>${c[1]}</p></div><button class="outline" onclick="start(n)">${icon("reset")} Reset case</button></div>
-<div class="grid"><section class="card lab"><div class="scene"><div class="row top"><span class="badge flex">${icon("hand")} Right arm</span><button class="badge" onclick="temperature()" style="color:${cold ? "#b15415" : "#236857"}">${icon("temp")} ${cold ? "29.0" : "33.0"} °C ${cold ? "· Warm hand" : ""}</button></div>${anatomy()}</div>
+  app.innerHTML = `<div class="row intro"><div><div class="flex eyebrow">Case ${n + 1} / 15 <span class="bars">${cases.map((_, i) => '<i style="background:' + (n === i ? "#6543df" : saved[i] ? "#52c5a3" : "") + '"></i>').join("")}</span></div><h1>${c[0]}</h1><p>${c[1]}</p></div><button class="outline" onclick="start(n)">${icon("reset")} Reset case</button></div>
+<div class="grid"><section class="card lab"><div class="scene"><div class="row top"><span class="badge flex">${icon("hand")} ${n<8?"Right arm":"Right leg"}</span><button class="badge" onclick="temperature()" style="color:${cold ? "#b15415" : "#236857"}">${icon("temp")} ${cold ? "29.0" : "33.0"} °C ${cold ? "· Warm hand" : ""}</button></div>${n<8?anatomy():legMap()}</div>
 <div class="row controls"><div><div class="row"><b>Stimulus intensity</b><span class="value" id="val">${ma} mA</span></div><input type="range" aria-label="Stimulus intensity in milliamps" min="0" max="50" value="${ma}" oninput="ma=+this.value;val.textContent=ma+' mA'"></div><button class="primary" onclick="fire()">${icon("bolt", "white")} Stimulate</button></div></section>
-<section class="card monitor"><div class="scope"><div class="row"><h2>${sens ? "Sensory" : "Motor"} response · ${sens ? "SNAP" : "CMAP"}</h2><span class="live flex">LIVE</span></div>${graph(animate)}<div class="flex legend"><span><i style="background:#4ceac4"></i>Wrist${dist ? "" : " (pending)"}</span>${sens ? "" : `<span style="opacity:${prox ? 1 : 0.68}"><i style="background:#b099ff"></i>${ul ? "Above elbow" : "Elbow"}${prox ? "" : " (pending)"}</span>`}</div></div><div class="metrics">${[
+<section class="card monitor"><div class="scope"><div class="row"><h2>${sens ? "Sensory" : "Motor"} response · ${sens ? "SNAP" : "CMAP"}</h2><span class="live flex">LIVE</span></div>${graph(animate)}<div class="flex legend"><span><i style="background:#4ceac4"></i>${distalName}${dist ? "" : " (pending)"}</span>${sens ? "" : `<span style="opacity:${prox ? 1 : 0.68}"><i style="background:#b099ff"></i>${proximalName}${prox ? "" : " (pending)"}</span>`}</div></div><div class="metrics">${[
     ["Amplitude", dist ? amp.toFixed(1) : "—", unit],
     ["Distal latency", has ? lat.toFixed(1) : "—", "ms"],
     ["Velocity", ready && stage >= 4 ? speed() : "—", "m/s"],
   ]
     .map(([k, v, u]) => `<div>${k}<br><strong>${v}</strong> ${u}</div>`)
     .join("")}</div></section></div>
-<section id="task" class="card task" aria-live="polite"></section>${citations("simulation", n)}`;
+<details class="card plate"><summary>Review electrode placement · ${protocol[0]}</summary>${plate(layoutIndex[n])}</details><section id="task" class="card task" aria-live="polite"></section>${citations("simulation", n)}`;
   taskView();
 }
 function speed() {
-  return ((sens ? 140 : ul ? 300 : 220) / (sens ? lat : delay)).toFixed(1);
+  return (protocol[5] / (sens ? lat : delay)).toFixed(1);
 }
 function selectSite(i) {
   queueSpeech();
@@ -285,7 +279,7 @@ function temperature() {
   if (!cold)
     return show(
       "Limb temperature",
-      "<p>Skin temperature is 33 °C, above this lab’s 32 °C minimum for the hand. Cooling can prolong latency, slow conduction and increase response amplitude.</p>",
+      "<p>Skin temperature is 33 °C, above this lab’s 32 °C minimum for this simulation. Cooling can prolong latency, slow conduction and increase response amplitude.</p>",
     );
   cold = false;
   lat = c[3];
@@ -315,7 +309,7 @@ function fire() {
       ? "Only part of the nerve may be recruited. Increase the intensity and repeat at this site. In this model the response plateaus at 25 mA."
       : cold
         ? "Cooling changes the response. Warm the hand and repeat the study."
-        : (site ? (ul ? "Above elbow" : "Elbow") : "Wrist") +
+        : (site ? (proximalName) : distalName) +
           " response recorded at " +
           ma +
           " mA.";
@@ -340,12 +334,14 @@ function fire() {
   );
 }
 function questions() {
-  let low = c[2] < 4,
-    late = c[3] > 4.2,
+  let diagnosis = [cases[n===8?1:n===11?10:0][6], cases[n===13?1:3][6]];
+  diagnosis.splice(n%3,0,c[6]);
+  let low = c[2] < protocol[6],
+    late = c[3] > protocol[7],
     slot = (n + 2) % 3,
     answers = [+speed() + 14, +speed() - 11];
   answers.splice(slot, 0, +speed());
-  return [
+  const steps = [
     [
       "Record the response",
       cold
@@ -356,21 +352,21 @@ function questions() {
             ? "Select Wrist and record a full response."
             : prox && pa !== c[5]
               ? "Repeat the proximal stimulus at a higher intensity."
-              : `A wrist response is already recorded. Select ${ul ? "Above elbow" : "Elbow"} on the arm, then press Stimulate to compare both sites.`,
+              : `A wrist response is already recorded. Select ${proximalName} on the arm, then press Stimulate to compare both sites.`,
       [],
       0,
       "Use the temperature badge to warm a cold hand. Select a site using its label or lightning bolt. Try 30 mA for full recruitment in this model.",
     ],
     [
       "Check the height",
-      `Is the wrist amplitude of ${amp.toFixed(1)} ${sens ? "µV" : "mV"} reduced? This lab uses a lower limit of ${sens ? "15 µV" : "4 mV"}.`,
+      `Is the wrist amplitude of ${amp.toFixed(1)} ${sens ? "µV" : "mV"} reduced? This lab uses a lower limit of ${protocol[6]+(sens?" µV":" mV")}.`,
       ["Reduced", "Preserved"],
       low ? 0 : 1,
       "Measure from baseline to the negative peak, drawn upward. A smaller peak may mean fewer active fibers. Check technique first.",
     ],
     [
       "Check the start time",
-      `The wrist response begins at ${lat.toFixed(1)} ms. The upper limit here is ${sens ? "3.0" : "4.2"} ms. How would you classify it?`,
+      `The wrist response begins at ${lat.toFixed(1)} ms. The upper limit here is ${protocol[7]} ms. How would you classify it?`,
       ["Within range", "Prolonged"],
       late ? 1 : 0,
       "Latency runs from the stimulus to the first deflection, before the peak. A late start can reflect distal slowing or cooling.",
@@ -379,7 +375,7 @@ function questions() {
       "Calculate conduction velocity",
       sens
         ? `The recording electrode is 140 mm from the stimulus. Onset is at ${lat} ms. What is the sensory velocity?`
-        : `The sites are ${ul ? 300 : 220} mm apart. Wrist onset is ${lat.toFixed(1)} ms and proximal onset is ${(lat + delay).toFixed(1)} ms. What is the motor velocity?`,
+        : `The sites are ${protocol[5]} mm apart. Wrist onset is ${lat.toFixed(1)} ms and proximal onset is ${(lat + delay).toFixed(1)} ms. What is the motor velocity?`,
       answers.map((x) => x.toFixed(1) + " m/s"),
       slot,
       sens
@@ -388,8 +384,8 @@ function questions() {
     ],
     [
       "Interpret the study",
-      `${sens ? "The SNAP is preserved." : "Wrist CMAP " + amp.toFixed(1) + " mV · Proximal CMAP " + pa.toFixed(1) + " mV."} Velocity is ${speed()} m/s (lab minimum 50 m/s).${n === 4 ? " Before warming, wrist onset was 4.8 ms." : ""}${n === 7 ? " Additional testing shows a 5.4 mV ADM response with median stimulation at the elbow, absent at the wrist." : ""} Which interpretation fits best?`,
-      [
+      `${sens ? "The SNAP is " + amp.toFixed(1) + " µV." : "Wrist CMAP " + amp.toFixed(1) + " mV · Proximal CMAP " + pa.toFixed(1) + " mV."} Velocity is ${speed()} m/s (lab minimum ${protocol[8]} m/s).${n === 4 ? " Before warming, wrist onset was 4.8 ms." : ""}${n === 7 ? " Additional testing shows a 5.4 mV ADM response with median stimulation at the elbow, absent at the wrist." : ""} Which interpretation fits best?`,
+      n>=8 ? diagnosis : [
         [0, 1, 3],
         [3, 1, 2],
         [0, 3, 2],
@@ -399,19 +395,25 @@ function questions() {
         [6, 0, 1],
         [1, 7, 3],
       ][n].map((i) => cases[i][6]),
-      [0, 1, 2, 0, 1, 2, 0, 1][n],
+      n>=8 ? n%3 : [0, 1, 2, 0, 1, 2, 0, 1][n],
       c[7],
     ],
   ];
+  if(n>=8){
+    steps[0][1]=!dist||amp!==c[2]||sens ? "Select "+distalName+" and repeat stimulation for a full response." : "Select "+proximalName+" and stimulate for a full proximal response.";
+    steps[0][4]="Choose the site under the map and stimulate at 30 mA in this model.";
+    for(const q of steps) q[1]=q[1].replace(/wrist/gi,distalName);
+  }
+  return steps;
 }
 function taskView() {
   let done = stage === 5,
     q = questions()[stage],
     title = done ? "Case complete · " + points + " XP" : q[0];
-  task.innerHTML = `<div class="row"><div class="flex"><div class="symbol">${icon(done ? "check" : "target")}</div><div><div class="eyebrow">${done ? "Debrief" : "Step " + (stage + 1) + " of 5"}</div><h2>${title}</h2></div></div>${soundButton}${done ? "" : `<button class="hint" onclick="hintOpen=!hintOpen;taskView()">${icon("hint")}${hintOpen ? "Hide hint" : "Hint"}</button>`}</div><p style="margin-top:14px">${done ? "<b>" + c[6] + ".</b> " + c[7] : q[1]}</p>
-${done ? `<div class="choices"><button class="primary" onclick="${n === 7 ? "library()" : "start(n+1)"}">${n === 7 ? "Review cases" : "Next case →"}</button><button class="outline" onclick="start(n)">Replay case</button></div>` : stage ? `<div class="choices">${q[2].map((v, i) => `<button class="answer" onclick="answer(${i})">${v}</button>`).join("")}</div>` : ""}
+  task.innerHTML = `<div class="row"><div class="flex"><div class="symbol">${icon(done ? "check" : "target")}</div><div><div class="eyebrow">${done ? "Debrief" : "Step " + (stage + 1) + " of 5"}</div><h2>${title}</h2></div></div>${n<8?soundButton:""}${done ? "" : `<button class="hint" onclick="hintOpen=!hintOpen;taskView()">${icon("hint")}${hintOpen ? "Hide hint" : "Hint"}</button>`}</div><p style="margin-top:14px">${done ? "<b>" + c[6] + ".</b> " + c[7] : q[1]}</p>
+${done ? `<div class="choices"><button class="primary" onclick="${n === cases.length-1 ? "library()" : "start(n+1)"}">${n === cases.length-1 ? "Review cases" : "Next case →"}</button><button class="outline" onclick="start(n)">Replay case</button></div>` : stage ? `<div class="choices">${q[2].map((v, i) => `<button class="answer" onclick="answer(${i})">${v}</button>`).join("")}</div>` : ""}
 ${hintOpen && !done ? '<div class="note">' + q[4] + "</div>" : ""}${feedback ? '<div class="note ' + (feedback.startsWith("Try") ? "error" : "ok") + '">' + feedback + "</div>" : ""}`;
-  refreshSound();
+  if(n<8)refreshSound();
 }
 function answer(i) {
   let q = questions()[stage];
@@ -435,11 +437,11 @@ function answer(i) {
         : "CMAPs are muscle responses measured in mV."),
     "Correct. " + q[2][i] + " onset. " + q[4],
     "Correct. " +
-      (sens ? "140 ÷ " + lat : (ul ? 300 : 220) + " ÷ " + delay) +
+      (sens ? "140 ÷ " + lat : protocol[5] + " ÷ " + delay) +
       " = " +
       speed() +
       " m/s. " +
-      (+speed() < 50 ? "This is slow." : "This is within range."),
+      (+speed() < protocol[8] ? "This is slow." : "This is within range."),
     "",
   ][stage];
   stage++;
@@ -463,40 +465,7 @@ function show(title, html) {
     '</h2><button aria-label="Close" onclick="modal.close()">' +
     icon("close") +
     "</button></div>" +
-    html +
-    (title === "Case library"
-      ? citations("library")
-      : title === "Study guide"
-        ? citations("guide")
-        : "");
+    html;
   modal.showModal();
   modal.scrollTop = 0;
-}
-function library() {
-  show(
-    "Case library",
-    "<p>" +
-      Object.keys(saved).length +
-      " of 8 completed · Earn up to 100 XP per case. Each missed question costs 10 XP once. Your best score counts. Selecting a case starts it from the beginning.</p>" +
-      cases
-        .map(
-          (x, i) =>
-            `<button class="outline" onclick="start(${i})"><span class="eyebrow">0${i + 1}</span> ${x[0]} <span style="margin-left:auto;color:var(--p)">${saved[i] ? saved[i] + " XP" : "→"}</span></button>`,
-        )
-        .join(""),
-  );
-}
-function guide() {
-  show(
-    "Study guide",
-    `<h3>Think of an insulated wire</h3><p>The axon carries the impulse like copper. Myelin insulates it and helps impulses travel rapidly between nodes. Losing axons often lowers amplitude. Myelin damage can slow conduction, prolong latency, disperse a response or block it. Patterns can overlap.</p>
-<h3>Set up the recording</h3><p>The pads are pre-positioned in this schematic. White is active, pink is reference and green is ground. For median motor studies record over abductor pollicis brevis (APB) at the thumb base. For ulnar studies use abductor digiti minimi (ADM) on the little-finger side. Place the reference distally and the ground between stimulus and recording sites.</p>
-<p>Motor studies record the compound muscle action potential (CMAP) in millivolts. Sensory studies record the smaller sensory nerve action potential (SNAP) in microvolts, here at the index finger after wrist stimulation.</p>
-<h3>Check technique</h3><p>Check hand temperature (≥32 °C here). A cold hand can give taller, slower responses. Compare successive stimuli until amplitude plateaus and confirm full recruitment. Try 10, 25 and 30 mA in the simulation. These settings are fictional and do not prescribe patient stimulation.</p>
-<h3>1 · Height</h3><p>Read baseline to negative peak (up). This game uses wrist thresholds of 4 mV for CMAP and 15 µV for SNAP. Low amplitude can reflect axon loss, poor contact or insufficient stimulus.</p>
-<h3>2 · Start time</h3><p>Read onset from the initial stimulus to the first sustained deflection. This lab uses upper limits of 4.2 ms for motor and 3 ms for sensory responses. Distal median slowing can occur in carpal tunnel syndrome.</p>
-<h3>3 · Speed</h3><p>Motor velocity = distance between sites ÷ (proximal − distal onset). Sensory velocity = stimulus-to-recording distance ÷ onset. Divide mm by ms to get m/s. This game uses 50 m/s as the lower limit.</p>
-<h3>Common traps</h3><p>A proximal amplitude drop over 50% raises concern for conduction block. Confirm technical adequacy and assess duration and area. Median-to-ulnar crossover (Martin–Gruber anastomosis) may mimic block. In radiculopathy the lesion is usually proximal to the dorsal root ganglion, so distal SNAPs often remain normal.</p>
-<p>These simplified thresholds are for the cases here. Actual reference limits depend on nerve, distance, age, temperature and laboratory protocol. Clinical studies require supervised training.</p>`,
-  );
 }

@@ -134,7 +134,7 @@ function citations(area, index = 0) {
       ["phrenic"],
     ][index];
   if (area === "simulation")
-    ids = index === 7 ? ["variant"] : index === 5 ? ["sensory"] : ["motor"];
+    ids = index === 7 ? ["variant"] : index === 5 || index === 10 || index === 11 ? ["sensory"] : ["motor"];
   if (area === "fundamentals" && index === 1) ids = [];
   const notes = {
     fundamentals:
@@ -157,16 +157,17 @@ function citations(area, index = 0) {
           ? lessons[index][0]
           : area === "library"
             ? "Case library"
-            : "Study guide";
+            : "NCV atlas";
   return `<footer class="sectionNotes"><p><b>Educational disclaimer.</b> ${notes[area]}</p>
- <details class="reading"><summary>References · ${scope}</summary><ol><li>Preston DC, Shapiro BE. <cite>Electromyography and Neuromuscular Disorders: Clinical-Electrophysiologic Correlations.</cite> 2nd ed. Elsevier Butterworth-Heinemann, 2005. ${readings[area][index]}</li>
+ <details class="reading"><summary>References · ${scope}</summary><ol><li>Preston DC, Shapiro BE. <cite>Electromyography and Neuromuscular Disorders: Clinical-Electrophysiologic Correlations.</cite> 2nd ed. Elsevier Butterworth-Heinemann, 2005. ${readings[area][index] ?? "Ch. 11, Lower Extremity Nerve Conduction Studies, pp. 145–153." }</li>
+ ${["guide","simulation","library"].includes(area)?`<li>Kimura J. <cite>Electrodiagnosis in Diseases of Nerve and Muscle: Principles and Practice.</cite> 3rd ed. Oxford University Press, 2001. Ch. 6, <a href="https://drive.google.com/file/d/14TNUCb6ZPIvowW5-iNx_Fy-52eskIZTD/view" target="_blank" rel="noopener">figs. 6-2, 6-8, 6-20, 6-25 and 6-28</a>.</li><li><a href="https://drive.google.com/file/d/15mFKs2joDVSiTJ09pUDha3uFAR66tS1s/view" target="_blank" rel="noopener">Misra’s Clinical neurophysiology.pdf</a> (supplied teaching notes, filename as provided). PDF pp. 21, 29, 42, 82 and 84–85. Atlas illustrations are original interpretations of electrode landmarks. Source protocols differ in distance and posture.</li>`:""}
  ${ids
    .map((id) => {
      const [pmc, author, title, journal] = papers[id];
      return `<li>${author} <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC${pmc}/" target="_blank" rel="noopener noreferrer">${title}</a>. ${journal}</li>`;
    })
    .join("")}</ol>
- <p>Page numbers refer to the printed second edition.${ids.length ? " Supplementary studies may use different recording methods or populations." : ""}</p></details>
+ <p>Preston and Shapiro pages refer to the printed second edition.${ids.length ? " Supplementary studies may use different recording methods or populations." : ""}</p></details>
  <div class="rightsBar"><strong>© 2026 Dr Vivek H Ramanandi. All rights reserved.</strong><button class="legalLink" type="button" onclick="openDisclaimer()">Medical &amp; physiotherapy disclaimer</button></div>
  <small>AI tools helped create the code, teaching content, narration and questions. Verify clinical details with a qualified instructor. This site does not provide medical or physiotherapy advice, diagnosis or treatment.</small></footer>`;
 }

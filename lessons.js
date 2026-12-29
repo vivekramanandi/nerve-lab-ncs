@@ -423,12 +423,7 @@ function leaveIntro() {
   teardown();
   activeTab(2);
 }
-function simulation() {
-  leaveIntro();
-  render();
-  queueSpeech(caseKey());
-  scrollTo(0, 0);
-}
+function simulation(){library()}
 function introPage(i, top = false) {
   teardown();
   showingIntro = true;
@@ -1087,5 +1082,5 @@ function novaPlay() {
   if (!f.paused) f.pause();
   else f.play().catch(() => {});
 }
-start(0);
+score.innerHTML = icon("bolt", "#ffbf28") + Object.values(saved).reduce((a,b)=>a+b,0) + " XP";
 introPage(0);

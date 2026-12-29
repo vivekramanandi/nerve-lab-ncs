@@ -1,6 +1,6 @@
 # NerveLab
 
-An interactive introduction to nerve conduction studies for physiotherapy students. Start Nova’s narrated animation with the Play button, explore the 3D axon, complete the nerve technique lessons, then practise on eight simulated cases. Measurements use simplified teaching ranges and should never guide patient care.
+An interactive introduction to nerve conduction studies for physiotherapy students. Start Nova’s narrated animation with the Play button, explore the 3D axon, complete the nerve technique lessons, then practise on 15 simulated cases using the NCV atlas. Measurements use simplified teaching ranges and should never guide patient care.
 
 ## Techniques
 
@@ -28,12 +28,13 @@ From the repository root, run `npx --yes http-server . -a 127.0.0.1 -p 4173` and
 - Navigate between cases, stimulate, and answer questions. Spoken feedback should wait for Listen; sound effects remain independently configurable.
 - Open Conduction and switch between 3D model and Video. Immersive VR requires a WebXR headset browser and a secure context.
 - In Techniques, choose a study, play a narration, select Stimulate, and match each site to the 3D placement. Complete a placement check, then reload to verify progress.
-- In Simulator, select Elbow and stimulate at 30 mA. Check for two traces. The first case should yield 55 m/s.
+- In Simulated practice, open the first case, complete preparation, select Elbow and stimulate at 30 mA. Check for two traces. The first case should yield 55 m/s.
 - Refresh after completing a case to check that the best score persists when browser storage is available.
 
 ## Maintenance
 
 - `simulator.js` contains case data, the arm diagram, traces, questions and scoring.
+- `practice.js` contains the lower-limb cases, preparation checks and NCV atlas.
 - `lessons.js` contains the 3D viewer, video navigation and audio controls.
 - `studies.js` contains the study records, marker coordinates and segment times. Array order matches the numbered MP4 files under `techniques/`. Keep them in sync when editing.
 - `techniques.js` manages chapter playback, selection and placement checks. `placement.js` provides the Three.js limb models and WebXR sessions.

@@ -1442,3 +1442,14 @@ nav button {
     }
   }
 }
+.deck,.atlasGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px}
+.plate{padding:clamp(16px,3vw,30px);text-align:left;margin-bottom:16px;color:inherit}
+.deck .plate{display:flex;flex-direction:column;align-items:start;gap:10px;margin:0}
+.deck .plate b{margin-top:auto;color:var(--p)}
+.deck .plate:hover{box-shadow:0 0 0 2px var(--p)}
+.atlasTabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px}
+.atlasGrid{align-items:center}
+.atlasGrid svg{background:#f2f3ff;border-radius:18px}
+.plate p{margin:12px 0}
+.plate .answer{height:auto;white-space:normal}
+nav button:nth-child(4){width:auto}
